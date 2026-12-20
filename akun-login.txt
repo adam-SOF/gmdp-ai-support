@@ -1,0 +1,33 @@
+=============================================================
+  DAFTAR AKUN LOGIN - GMDP AI TECHNICAL SUPPORT (DAMMM)
+  PT Global Media Data Prima (GMDP)
+  URL Lokal : http://localhost:3000
+=============================================================
+
+Catatan:
+- Sistem bersifat stateless (tanpa database).
+- Semua akun demo menggunakan password yang sama: 12345678
+- Jangan simpan API key OpenRouter di file ini.
+
+1. AKUN PELANGGAN
+   Username     : pelanggan
+   Password     : 12345678
+   Nama Tampil  : Budi Santoso
+   Peran        : Pelanggan GMDP
+   ID / Email   : GMDP-1024
+
+2. AKUN TEKNISI / STAFF
+   Username     : teknisi
+   Password     : 12345678
+   Nama Tampil  : Adam
+   Peran        : Teknisi GMDP
+   ID / Email   : adam@gmdp.net.id
+
+3. AKUN DOSEN PENGUJI
+   Username     : dosen
+   Password     : 12345678
+   Nama Tampil  : Dosen Penguji
+   Peran        : Dosen Penguji
+   ID / Email   : dosen@kampus.ac.id
+
+=============================================================

@@ -23,9 +23,11 @@
   const htmlEl = document.documentElement;
   const loginOverlay = document.getElementById('loginOverlay');
   const loginForm = document.getElementById('loginForm');
-  const loginNameInput = document.getElementById('loginName');
-  const loginRoleSelect = document.getElementById('loginRole');
-  const loginCustomerIdInput = document.getElementById('loginCustomerId');
+  const loginUsernameInput = document.getElementById('loginUsername');
+  const loginPasswordInput = document.getElementById('loginPassword');
+  const toggleLoginPassBtn = document.getElementById('toggleLoginPassBtn');
+  const loginErrorMsg = document.getElementById('loginErrorMsg');
+  const loginSubmitBtn = document.getElementById('loginSubmitBtn');
   const userPill = document.getElementById('userPill');
   const userPillText = document.getElementById('userPillText');
   const logoutBtn = document.getElementById('logoutBtn');
@@ -216,7 +218,8 @@
     } else {
       loginOverlay.classList.remove('hidden');
       userPill.classList.add('hidden');
-      setTimeout(() => loginNameInput.focus(), 50);
+      loginErrorMsg.classList.add('hidden');
+      setTimeout(() => loginUsernameInput.focus(), 50);
     }
   }
 
@@ -740,23 +743,56 @@
 
   /* ---------------- Event Listeners ---------------- */
 
-  loginForm.addEventListener('submit', (event) => {
+  loginForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const name = loginNameInput.value.trim();
-    if (!name) {
-      loginNameInput.focus();
+    const username = loginUsernameInput.value.trim();
+    const password = loginPasswordInput.value;
+
+    loginErrorMsg.classList.add('hidden');
+    if (!username || !password) {
+      loginErrorMsg.textContent = 'Username dan password wajib diisi.';
+      loginErrorMsg.classList.remove('hidden');
       return;
     }
-    currentUser = {
-      name,
-      role: loginRoleSelect.value,
-      customerId: loginCustomerIdInput.value.trim(),
-      loggedInAt: new Date().toISOString(),
-    };
-    saveUserSession();
-    syncAuthUI();
-    showToast(`Selamat datang, ${currentUser.name}!`);
-    messageInput.focus();
+
+    loginSubmitBtn.disabled = true;
+    loginSubmitBtn.textContent = 'Memverifikasi...';
+
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || !data.ok || !data.user) {
+        loginErrorMsg.textContent = data?.error || 'Username atau password salah.';
+        loginErrorMsg.classList.remove('hidden');
+        loginPasswordInput.select();
+        return;
+      }
+
+      currentUser = data.user;
+      saveUserSession();
+      loginPasswordInput.value = '';
+      syncAuthUI();
+      showToast(`Selamat datang, ${currentUser.name}!`);
+      messageInput.focus();
+    } catch {
+      loginErrorMsg.textContent = 'Tidak dapat terhubung ke server lokal.';
+      loginErrorMsg.classList.remove('hidden');
+    } finally {
+      loginSubmitBtn.disabled = false;
+      loginSubmitBtn.textContent = 'Masuk ke GMDP AI Support';
+    }
+  });
+
+  toggleLoginPassBtn.addEventListener('click', () => {
+    const isHidden = loginPasswordInput.type === 'password';
+    loginPasswordInput.type = isHidden ? 'text' : 'password';
+    toggleLoginPassBtn.querySelector('.eye-open').classList.toggle('hidden', isHidden);
+    toggleLoginPassBtn.querySelector('.eye-off').classList.toggle('hidden', !isHidden);
   });
 
   logoutBtn.addEventListener('click', () => {

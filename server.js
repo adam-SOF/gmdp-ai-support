@@ -15,6 +15,31 @@ const FALLBACK_MODELS = [
   'openrouter/free',
 ];
 
+// Akun demo stateless (tanpa database) untuk keperluan presentasi / evaluasi dosen
+const DEMO_ACCOUNTS = [
+  {
+    username: 'pelanggan',
+    password: '12345678',
+    name: 'Budi Santoso',
+    role: 'Pelanggan GMDP',
+    customerId: 'GMDP-1024',
+  },
+  {
+    username: 'teknisi',
+    password: '12345678',
+    name: 'Adam',
+    role: 'Teknisi GMDP',
+    customerId: 'adam@gmdp.net.id',
+  },
+  {
+    username: 'dosen',
+    password: '12345678',
+    name: 'Dosen Penguji',
+    role: 'Dosen Penguji',
+    customerId: 'dosen@kampus.ac.id',
+  },
+];
+
 const MAX_HISTORY_MESSAGES = 20;
 const MAX_MESSAGE_CHARS = 4000;
 
@@ -100,6 +125,41 @@ app.get('/api/health', (_req, res) => {
     defaultModel: DEFAULT_PRIMARY_MODEL,
     fallbackModels: FALLBACK_MODELS,
     timestamp: new Date().toISOString(),
+  });
+});
+
+app.post('/api/login', (req, res) => {
+  const { username, password } = req.body || {};
+  const cleanUser = typeof username === 'string' ? username.trim().toLowerCase() : '';
+  const cleanPass = typeof password === 'string' ? password : '';
+
+  if (!cleanUser || !cleanPass) {
+    return res.status(400).json({
+      ok: false,
+      error: 'Username dan password wajib diisi.',
+    });
+  }
+
+  const found = DEMO_ACCOUNTS.find(
+    (acc) => acc.username.toLowerCase() === cleanUser && acc.password === cleanPass
+  );
+
+  if (!found) {
+    return res.status(401).json({
+      ok: false,
+      error: 'Username atau password salah. Periksa file akun-login.txt untuk daftar akun demo.',
+    });
+  }
+
+  return res.json({
+    ok: true,
+    user: {
+      username: found.username,
+      name: found.name,
+      role: found.role,
+      customerId: found.customerId,
+      loggedInAt: new Date().toISOString(),
+    },
   });
 });
 
