@@ -164,7 +164,7 @@ Lihat [akun-login.txt](akun-login.txt) (semua password: **`12345678`**):
 ---
 
 ## Video Demo
-- **Link Video Demo (Google Drive):** [Tonton / Unduh Video Demo di Google Drive](https://drive.google.com/drive/folders/1Ra8LIlWpHQBGhwLm8lNy2BlamcjWWMJw?usp=sharing)
+- **Link Video Demo (Google Drive):** [Tonton / Unduh Video Demo di Google Drive](https://drive.google.com/drive/folders/18hm2CxhBYJHTI9pPcFl6iEccx4tI6ltG?usp=sharing)
 - **File Video Demo di Repo:** [demo.mp4](screenshot-fitur%26demo/demo.mp4)
 
 ---
