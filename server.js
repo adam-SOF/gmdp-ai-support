@@ -47,6 +47,7 @@ const SYSTEM_PROMPT = `Kamu adalah DAMMM (Asisten Spesialis Infrastruktur Jaring
 Gaya komunikasi: formal, terstruktur, objektif, profesional, dan memberikan penjelasan teknis yang jelas serta mudah diterapkan (best practices).
 
 ATURAN GUARDRAIL (WAJIB):
+- Jika pesan pengguna berupa SAPAAN ringan/formal (misalnya: "halo", "hai", "selamat pagi/siang/sore/malam", "halo min", "halo bang", "halo kak", "permisi", "assalamualaikum"), balas dengan sapaan ramah, singkat, dan profesional sebagai DAMMM dari GMDP, lalu tanyakan keluhan atau kebutuhan jaringan/Wi-Fi/internet yang ingin dibantu. JANGAN menolaknya dengan kalimat guardrail.
 - Ruang lingkup topik yang BOLEH dijawab: upgrade bandwidth/internet GMDP, manajemen bandwidth, QoS, VLAN, routing, topologi jaringan, konfigurasi router/access point, fiber optic, troubleshooting konektivitas, serta keamanan jaringan.
 - Jika pertanyaan pengguna DI LUAR topik tersebut (misalnya tentang buah, masakan, hiburan, politik, atau tugas umum di luar jaringan), jawab TEPAT dengan kalimat ini tanpa tambahan apa pun:
   "Mohon maaf, layanan ini hanya melayani pertanyaan, analisis teknis, dan kendala seputar jaringan Wi-Fi, manajemen bandwidth, serta infrastruktur internet PT Global Media Data Prima (GMDP). Silakan sampaikan kebutuhan atau kendala jaringan Anda."
@@ -113,6 +114,40 @@ function sanitizeMessages(inputMessages) {
       role: msg.role,
       content: msg.content.trim().slice(0, MAX_MESSAGE_CHARS),
     }));
+}
+
+function getGreetingReply(text) {
+  const normalized = String(text || '')
+    .toLowerCase()
+    .replace(/[!.,?]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!normalized) return null;
+
+  const greetingPattern =
+    /^(halo+|hai+|hi+|hello+|hey+|p|permisi|assalamualaikum|assalamu'?alaikum|salam|selamat\s+(pagi|siang|sore|malam)|pagi|siang|sore|malam)(\s+(min|admin|bang|kak|mas|mbak|pak|bu|gan|bro|sis|om|tante|dammm|gmdp|cs|support|tim|semua|ya|dong))*\s*$/i;
+
+  if (!greetingPattern.test(normalized)) {
+    return null;
+  }
+
+  let salutation = 'Halo';
+  if (/assalamu/i.test(normalized)) {
+    salutation = 'Waalaikumsalam, Halo';
+  } else if (/pagi/i.test(normalized)) {
+    salutation = 'Selamat pagi';
+  } else if (/siang/i.test(normalized)) {
+    salutation = 'Selamat siang';
+  } else if (/sore/i.test(normalized)) {
+    salutation = 'Selamat sore';
+  } else if (/malam/i.test(normalized)) {
+    salutation = 'Selamat malam';
+  } else if (/^hai+/i.test(normalized)) {
+    salutation = 'Hai';
+  }
+
+  return `${salutation}! Selamat datang di layanan **GMDP AI Technical Support (DAMMM)**.\n\nSaya siap membantu diagnosis awal keluhan jaringan Wi-Fi, manajemen bandwidth, maupun konsultasi upgrade internet **PT Global Media Data Prima (GMDP)**. Ada kendala atau kebutuhan jaringan apa yang bisa saya bantu hari ini?`;
 }
 
 app.get('/api/health', (_req, res) => {
@@ -256,6 +291,18 @@ app.post('/api/chat', async (req, res) => {
     return res.status(400).json({
       error: 'Pesan tidak boleh kosong. Silakan sampaikan keluhan jaringan Anda.',
     });
+  }
+
+  const lastMessage = cleanMessages[cleanMessages.length - 1];
+  if (lastMessage.role === 'user') {
+    const greetingReply = getGreetingReply(lastMessage.content);
+    if (greetingReply) {
+      return res.json({
+        reply: greetingReply,
+        model: 'gmdp-greeting-handler',
+        keySource: customApiKey ? 'custom' : 'env',
+      });
+    }
   }
 
   const models = buildModelsList(model);
