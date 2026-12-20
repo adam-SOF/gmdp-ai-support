@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GMDP AI Technical Support (DAMMM)</title>
+  <meta name="description" content="Layanan Customer Service & Technical Support AI resmi PT Global Media Data Prima (GMDP)." />
+  <link rel="icon" type="image/png" href="assets/gmdp-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Login Gate Overlay (Stateless - sessionStorage) -->
+  <div class="login-overlay hidden" id="loginOverlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="login-card">
+      <div class="login-logo-wrap">
+        <img src="assets/gmdp-logo.png" alt="Logo GMDP - Internet & Data Service" class="login-logo" />
+      </div>
+      <div class="welcome-badge">Portal Technical Support AI (DAMMM)</div>
+      <h2 id="loginTitle">Masuk ke Sesi Dukungan GMDP</h2>
+      <p class="login-subtitle">
+        Akses layanan diagnosis jaringan &amp; konsultasi upgrade bandwidth.
+        Sesi bersifat <strong>stateless</strong> (tanpa database) dan hanya tersimpan di tab browser ini.
+      </p>
+
+      <form id="loginForm" class="login-form" autocomplete="off">
+        <div class="form-group">
+          <label for="loginName">Nama Lengkap</label>
+          <input
+            type="text"
+            id="loginName"
+            class="form-control"
+            placeholder="Contoh: Adam / Budi Santoso"
+            maxlength="60"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="loginRole">Peran Pengguna</label>
+          <select id="loginRole" class="form-control">
+            <option value="Pelanggan">Pelanggan GMDP</option>
+            <option value="Teknisi GMDP">Teknisi / Staff GMDP</option>
+            <option value="Dosen Penguji">Dosen Penguji (Evaluasi)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="loginCustomerId">ID Pelanggan / Email <span class="optional-tag">(Opsional)</span></label>
+          <input
+            type="text"
+            id="loginCustomerId"
+            class="form-control"
+            placeholder="Contoh: GMDP-1024 atau nama@email.com"
+            maxlength="80"
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary login-submit-btn">
+          Masuk ke GMDP AI Support
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Header Profesional -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo-plate">
+          <img src="assets/gmdp-logo.png" alt="Logo GMDP" class="brand-logo-img" />
+        </div>
+        <div class="brand-text">
+          <h1>GMDP AI Technical Support (DAMMM)</h1>
+          <p class="brand-subtitle">PT Global Media Data Prima · Internet &amp; Data Service</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Clickable OpenRouter Validation Button -->
+        <button
+          type="button"
+          class="status-pill status-btn"
+          id="openrouterValidateBtn"
+          title="Klik untuk memvalidasi koneksi langsung ke OpenRouter API"
+          aria-label="Validasi koneksi OpenRouter"
+        >
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Memeriksa...</span>
+        </button>
+
+        <div class="counter-pill" id="messageCounter" title="Jumlah pesan dalam sesi ini">
+          0/20 pesan
+        </div>
+
+        <div class="user-pill hidden" id="userPill" title="Sesi pengguna aktif">
+          <span id="userPillText">Pengguna</span>
+          <button type="button" class="logout-btn" id="logoutBtn" title="Keluar dari sesi login">
+            Keluar
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="themeToggleBtn"
+          aria-label="Ganti mode terang atau gelap"
+          title="Ganti Light / Dark Mode"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="settingsBtn"
+          aria-label="Buka Pengaturan"
+          title="Pengaturan Model & API Key"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Area Percakapan -->
+    <main class="chat-main" id="chatMain">
+      <div class="chat-container" id="chatContainer">
+        <!-- Welcome State -->
+        <section class="welcome-card" id="welcomeCard">
+          <div class="welcome-logo-plate">
+            <img src="assets/gmdp-logo.png" alt="Logo GMDP" class="welcome-logo-img" />
+          </div>
+          <div class="welcome-badge">DAMMM · Asisten Infrastruktur Jaringan</div>
+          <h2>Halo, ada kendala jaringan Wi-Fi atau internet GMDP?</h2>
+          <p>
+            Sampaikan keluhan koneksi atau pertanyaan teknis Anda. Klik badge status
+            <strong>OpenRouter</strong> di pojok kanan atas kapan saja untuk memvalidasi koneksi API secara langsung.
+          </p>
+
+          <div class="quick-replies" id="quickReplies" aria-label="Pertanyaan cepat">
+            <button type="button" class="chip-btn" data-prompt="Apa itu upgrade bandwidth?">
+              Apa itu upgrade bandwidth?
+            </button>
+            <button type="button" class="chip-btn" data-prompt="WiFi Lt. 2 sering putus-putus saat jam sibuk">
+              WiFi Lt. 2 sering putus-putus saat jam sibuk
+            </button>
+            <button type="button" class="chip-btn" data-prompt="Jelaskan apa itu buah">
+              Jelaskan apa itu buah
+            </button>
+          </div>
+        </section>
+
+        <!-- Daftar Pesan -->
+        <div class="messages-list" id="messagesList" role="log" aria-live="polite"></div>
+
+        <!-- Typing Indicator -->
+        <div class="message-row assistant typing-row hidden" id="typingIndicator" aria-label="AI sedang mengetik">
+          <div class="avatar avatar-ai" aria-hidden="true">AI</div>
+          <div class="bubble bubble-ai typing-bubble">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Area Kontrol & Input -->
+    <footer class="composer-area">
+      <div class="composer-inner">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <button type="button" class="tool-btn" id="copyAllBtn" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>Salin Semua Chat</span>
+            </button>
+            <button type="button" class="tool-btn" id="exportChatBtn" disabled title="Unduh transkrip percakapan sebagai file Markdown">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Export .md</span>
+            </button>
+            <button type="button" class="tool-btn tool-btn-danger" id="resetChatBtn" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="1 4 1 10 7 10"/>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+              </svg>
+              <span>Reset Chat</span>
+            </button>
+          </div>
+
+          <div class="toolbar-right">
+            <span class="model-tag" id="activeModelTag" title="Model OpenRouter aktif">
+              deepseek/deepseek-v4.1-flash-1214:free
+            </span>
+          </div>
+        </div>
+
+        <form class="chat-form" id="chatForm" autocomplete="off">
+          <textarea
+            id="messageInput"
+            rows="1"
+            maxlength="2000"
+            placeholder="Ketik keluhan Wi-Fi atau internet Anda di sini... (Enter untuk kirim)"
+            aria-label="Ketik keluhan Wi-Fi atau internet Anda"
+          ></textarea>
+          <button type="submit" class="send-btn" id="sendBtn" aria-label="Kirim pesan">
+            <span>Kirim</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </form>
+
+        <p class="composer-hint">
+          Mode stateless (tanpa database): riwayat chat &amp; login hanya tersimpan sementara di tab browser ini.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="settingsModalTitle">Pengaturan AI Support</h2>
+          <p class="modal-subtitle">Konfigurasi model OpenRouter &amp; API key sementara sesi ini.</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Tutup Pengaturan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="modelSelect">Pilihan Model OpenRouter</label>
+          <select id="modelSelect" class="form-control">
+            <option value="deepseek/deepseek-v4.1-flash-1214:free">deepseek/deepseek-v4.1-flash-1214:free (Default)</option>
+            <option value="deepseek/deepseek-chat:free">deepseek/deepseek-chat:free</option>
+            <option value="deepseek/deepseek-v4-flash:free">deepseek/deepseek-v4-flash:free</option>
+            <option value="openrouter/free">openrouter/free</option>
+            <option value="__custom__">Input model manual...</option>
+          </select>
+        </div>
+
+        <div class="form-group hidden" id="customModelGroup">
+          <label for="customModelInput">Nama Model Manual</label>
+          <input
+            type="text"
+            id="customModelInput"
+            class="form-control"
+            placeholder="contoh: meta-llama/llama-3.3-70b-instruct:free"
+          />
+          <small class="form-help">
+            Fallback otomatis tetap aktif ke <code>deepseek/deepseek-v4-flash:free</code> dan <code>openrouter/free</code>.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="customApiKeyInput">API Key Opsional (Override Dosen)</label>
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="customApiKeyInput"
+              class="form-control"
+              placeholder="Kosongkan untuk memakai .env server"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button
+              type="button"
+              class="toggle-visibility-btn"
+              id="toggleKeyVisibilityBtn"
+              aria-label="Lihat atau sembunyikan API key"
+              title="Lihat / sembunyikan API key"
+            >
+              <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="eye-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+          <small class="form-help">
+            <strong>Keamanan:</strong> Jika diisi, key <u>hanya</u> disimpan di <code>sessionStorage</code> tab ini
+            (tidak pernah di <code>localStorage</code>) dan dikirim via header <code>x-custom-api-key</code>.
+          </small>
+        </div>
+
+        <div class="env-info-box" id="envInfoBox">
+          Status <code>.env</code> server: <strong>memeriksa...</strong>
+        </div>
+
+        <button type="button" class="btn btn-secondary" id="modalValidateBtn">
+          Validasi Koneksi OpenRouter Sekarang
+        </button>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="clearCustomKeyBtn">Hapus Key Sesi</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-secondary" id="cancelSettingsBtn">Batal</button>
+          <button type="button" class="btn btn-primary" id="saveSettingsBtn">Simpan Pengaturan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OpenRouter Validation Modal -->
+  <div class="modal-backdrop hidden" id="validationModal" role="dialog" aria-modal="true" aria-labelledby="validationModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="validationModalTitle">Validasi Koneksi OpenRouter</h2>
+          <p class="modal-subtitle">Bukti autentikasi langsung ke <code>openrouter.ai/api/v1/auth/key</code></p>
+        </div>
+        <button type="button" class="icon-btn" id="closeValidationModalBtn" aria-label="Tutup hasil validasi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body" id="validationResultBody">
+        <p class="form-help">Memeriksa koneksi langsung ke OpenRouter...</p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="recheckValidationBtn">Cek Ulang</button>
+        <button type="button" class="btn btn-primary" id="okValidationBtn">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- CDN Libraries: Markdown Renderer & XSS Sanitizer -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.7/dist/purify.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

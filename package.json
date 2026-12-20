@@ -1,0 +1,23 @@
+{
+  "name": "gmdp-ai-support",
+  "version": "1.0.0",
+  "description": "Aplikasi web Customer Service / Technical Support AI untuk PT Global Media Data Prima (GMDP)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "gmdp",
+    "ai-support",
+    "openrouter",
+    "express",
+    "chatbot"
+  ],
+  "author": "PT Global Media Data Prima (GMDP)",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}
