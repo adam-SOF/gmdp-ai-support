@@ -600,6 +600,10 @@
   /* ---------------- Chat Submission ---------------- */
 
   async function sendMessage(rawText) {
+    if (currentUser && isSessionExpired()) {
+      forceAutoLogout();
+      return;
+    }
     const text = (rawText || '').trim();
     if (!text || isSending) return;
 

@@ -329,12 +329,16 @@ app.post('/api/chat', async (req, res) => {
   let lastError =
     'Layanan AI tidak mengembalikan teks balasan yang valid. Silakan coba kirim ulang pesan Anda.';
 
-  // Coba dengan fallback models array, lalu ulangi dengan model fallback + openrouter/free ekstra jika respons kosong
-  const attempts = [
-    models,
-    ...FALLBACK_MODELS.filter((m) => m).map((m) => [m]),
-    ['openrouter/free'],
-  ];
+  // Coba dengan fallback models array, lalu ulangi model fallback unik dengan timeout aman
+  const attempts = [];
+  const seenKeys = new Set();
+  for (const candidate of [models, ['deepseek/deepseek-v4-flash:free'], ['openrouter/free']]) {
+    const key = candidate.join('|');
+    if (!seenKeys.has(key)) {
+      seenKeys.add(key);
+      attempts.push(candidate);
+    }
+  }
 
   for (let i = 0; i < attempts.length; i++) {
     const attemptModels = attempts[i];
@@ -355,6 +359,7 @@ app.post('/api/chat', async (req, res) => {
           'X-Title': 'GMDP AI Support',
         },
         body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(20000),
       });
 
       const rawText = await response.text();
@@ -412,14 +417,20 @@ app.post('/api/chat', async (req, res) => {
         `[GMDP Proxy Retry ${i + 1}/${attempts.length}] Respons kosong dari ${data?.model || attemptModels.join(', ')} (finish_reason: ${choice?.finish_reason || 'unknown'})`
       );
     } catch (err) {
+      const isTimeout = err?.name === 'TimeoutError' || err?.name === 'AbortError';
       console.error('[GMDP Proxy Error]', err?.message || err);
-      lastStatus = 502;
-      lastError =
-        'Tidak dapat terhubung ke OpenRouter. Pastikan server lokal memiliki koneksi internet yang stabil.';
+      lastStatus = isTimeout ? 504 : 502;
+      lastError = isTimeout
+        ? 'Waktu tunggu ke model AI habis (timeout 20 detik). Silakan coba kirim ulang pesan Anda.'
+        : 'Tidak dapat terhubung ke OpenRouter. Pastikan server lokal memiliki koneksi internet yang stabil.';
     }
   }
 
   return res.status(lastStatus).json({ error: lastError });
+});
+
+app.get('/next-update', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'next-update.html'));
 });
 
 app.use((req, res) => {

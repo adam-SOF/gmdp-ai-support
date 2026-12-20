@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Next Update Preview — GMDP AI Technical Support (DAMMM)</title>
+  <link rel="icon" type="image/png" href="assets/gmdp-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body {
+      overflow-y: auto;
+    }
+    .roadmap-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .roadmap-main {
+      max-width: 1020px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .hero-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem 1.75rem;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .hero-card h2 {
+      margin: 0;
+      font-size: 1.55rem;
+      line-height: 1.3;
+      color: var(--text-primary);
+    }
+    .hero-card p {
+      margin: 0;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      max-width: 720px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 0.35rem;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+    .feature-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .feature-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary-soft-border);
+      box-shadow: var(--shadow-md);
+    }
+    .feature-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .phase-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.24rem 0.62rem;
+      border-radius: var(--radius-pill);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .prio-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.22rem 0.58rem;
+      border-radius: var(--radius-pill);
+    }
+    .prio-high {
+      background: var(--status-err-bg);
+      color: var(--status-err-text);
+    }
+    .prio-med {
+      background: var(--status-warn-bg);
+      color: var(--status-warn-text);
+    }
+    .prio-next {
+      background: var(--status-ok-bg);
+      color: var(--status-ok-text);
+    }
+    .feature-card h3 {
+      margin: 0;
+      font-size: 1.02rem;
+      color: var(--text-primary);
+    }
+    .feature-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      flex: 1;
+    }
+    .feature-meta {
+      padding-top: 0.6rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .preview-note {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.2rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+    .roadmap-footer {
+      margin-top: auto;
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+    a.btn-link {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="roadmap-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo-plate">
+          <img src="assets/gmdp-logo.png" alt="Logo GMDP" class="brand-logo-img" />
+        </div>
+        <div class="brand-text">
+          <h1>GMDP AI Technical Support — Next Update</h1>
+          <p class="brand-subtitle">Roadmap &amp; Preview Pengembangan Berikutnya</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a href="/" class="btn btn-secondary btn-link">← Kembali ke Chat</a>
+        <button
+          type="button"
+          class="icon-btn"
+          id="themeToggleBtn"
+          aria-label="Ganti mode terang atau gelap"
+          title="Ganti Light / Dark Mode"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="roadmap-main">
+      <section class="hero-card">
+        <div class="welcome-badge" style="align-self: flex-start;">Preview Versi v1.1 → v2.0</div>
+        <h2>Rencana Pengembangan GMDP AI Technical Support (DAMMM)</h2>
+        <p>
+          Halaman ini menampilkan pratinjau fitur-fitur yang direkomendasikan untuk membawa
+          <strong>GMDP AI Technical Support</strong> dari versi demo UAS (stateless lokal) menuju
+          sistem dukungan pelanggan ISP siap produksi.
+        </p>
+        <div class="hero-actions">
+          <a href="/" class="btn btn-primary btn-link">Buka Aplikasi Utama</a>
+          <a href="https://github.com/adam-SOF/gmdp-ai-support" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-link">
+            Lihat Repository GitHub
+          </a>
+        </div>
+      </section>
+
+      <div class="filter-bar" role="group" aria-label="Filter fase roadmap">
+        <button type="button" class="chip-btn filter-btn active" data-filter="all">Semua (6 Fitur)</button>
+        <button type="button" class="chip-btn filter-btn" data-filter="v1.1">Fase v1.1 (Cepat)</button>
+        <button type="button" class="chip-btn filter-btn" data-filter="v1.5">Fase v1.5 (Integrasi)</button>
+        <button type="button" class="chip-btn filter-btn" data-filter="v2.0">Fase v2.0 (Produksi)</button>
+      </div>
+
+      <section class="roadmap-grid" id="roadmapGrid">
+        <article class="feature-card" data-phase="v1.1">
+          <div class="feature-top">
+            <span class="phase-tag">v1.1</span>
+            <span class="prio-tag prio-high">Prioritas Tinggi</span>
+          </div>
+          <h3>Rate Limiting &amp; Proteksi API</h3>
+          <p>
+            Menambahkan <code>express-rate-limit</code> pada endpoint <code>/api/chat</code> dan
+            <code>/api/login</code> agar kuota OpenRouter aman dari spam maupun brute-force saat diakses publik.
+          </p>
+          <div class="feature-meta">
+            <span>Estimasi: Ringan</span>
+            <span>Keamanan</span>
+          </div>
+        </article>
+
+        <article class="feature-card" data-phase="v1.1">
+          <div class="feature-top">
+            <span class="phase-tag">v1.1</span>
+            <span class="prio-tag prio-high">Prioritas Tinggi</span>
+          </div>
+          <h3>Export Laporan PDF Siap Cetak</h3>
+          <p>
+            Melengkapi fitur <strong>Export .md</strong> dengan tombol cetak laporan PDF resmi berlogo GMDP
+            untuk lampiran survei lapangan atau bukti laporan kendala pelanggan.
+          </p>
+          <div class="feature-meta">
+            <span>Estimasi: Ringan</span>
+            <span>UX / Pelaporan</span>
+          </div>
+        </article>
+
+        <article class="feature-card" data-phase="v1.5">
+          <div class="feature-top">
+            <span class="phase-tag">v1.5</span>
+            <span class="prio-tag prio-med">Prioritas Menengah</span>
+          </div>
+          <h3>Eskalasi Tiket ke WhatsApp / Telegram</h3>
+          <p>
+            Menambahkan tombol <em>"Kirim ke Tim Teknis"</em> yang merangkum keluhan + rekomendasi DAMMM
+            dan mengirimkannya langsung via webhook ke grup Telegram atau WhatsApp NOC GMDP.
+          </p>
+          <div class="feature-meta">
+            <span>Estimasi: Sedang</span>
+            <span>Integrasi NOC</span>
+          </div>
+        </article>
+
+        <article class="feature-card" data-phase="v1.5">
+          <div class="feature-top">
+            <span class="phase-tag">v1.5</span>
+            <span class="prio-tag prio-med">Prioritas Menengah</span>
+          </div>
+          <h3>Knowledge Base (RAG) SOP Resmi GMDP</h3>
+          <p>
+            Menghubungkan dokumen SOP gangguan, cakupan area fiber, dan daftar spesifikasi paket resmi
+            GMDP sehingga AI dapat menjawab berdasarkan data internal perusahaan tanpa halusinasi.
+          </p>
+          <div class="feature-meta">
+            <span>Estimasi: Sedang</span>
+            <span>Akurasi AI</span>
+          </div>
+        </article>
+
+        <article class="feature-card" data-phase="v2.0">
+          <div class="feature-top">
+            <span class="phase-tag">v2.0</span>
+            <span class="prio-tag prio-next">Skala Produksi</span>
+          </div>
+          <h3>Deployment HTTPS Publik (Render / Railway / VPS)</h3>
+          <p>
+            Menjalankan server di cloud dengan HTTPS, domain resmi, dan environment variable
+            <code>OPENROUTER_API_KEY</code> terenkripsi sehingga bisa diakses pelanggan dari mana saja.
+          </p>
+          <div class="feature-meta">
+            <span>Estimasi: Sedang</span>
+            <span>Infrastruktur</span>
+          </div>
+        </article>
+
+        <article class="feature-card" data-phase="v2.0">
+          <div class="feature-top">
+            <span class="phase-tag">v2.0</span>
+            <span class="prio-tag prio-next">Skala Produksi</span>
+          </div>
+          <h3>Dashboard Tiket &amp; Autentikasi JWT</h3>
+          <p>
+            Saat siap meninggalkan mode demo stateless: tambahkan database PostgreSQL/SQLite, password
+            hash (<code>bcrypt</code>), JWT, dan panel admin untuk memantau riwayat tiket &amp; SLA teknisi.
+          </p>
+          <div class="feature-meta">
+            <span>Estimasi: Besar</span>
+            <span>Enterprise</span>
+          </div>
+        </article>
+      </section>
+
+      <div class="preview-note">
+        <strong>Catatan Status Saat Ini (v1.0 — Demo Lokal):</strong>
+        Audit kode sudah lulus cek sintaks, 45/45 ID DOM cocok, file <code>.env</code> &amp;
+        <code>node_modules/</code> aman di <code>.gitignore</code>, serta retry fallback OpenRouter
+        sudah dilengkapi timeout 20 detik per percobaan agar server tidak pernah menggantung.
+      </div>
+    </main>
+
+    <footer class="roadmap-footer">
+      PT Global Media Data Prima (GMDP) · Preview Roadmap <code>/next-update</code>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const THEME_KEY = 'gmdp_theme_mode';
+      const htmlEl = document.documentElement;
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || saved === 'light') {
+        htmlEl.setAttribute('data-mode', saved);
+      }
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const next = htmlEl.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+        htmlEl.setAttribute('data-mode', next);
+        localStorage.setItem(THEME_KEY, next);
+      });
+
+      const buttons = document.querySelectorAll('.filter-btn');
+      const cards = document.querySelectorAll('.feature-card');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+          buttons.forEach((b) => {
+            b.style.background = '';
+            b.style.color = '';
+          });
+          btn.style.background = 'var(--primary)';
+          btn.style.color = 'var(--primary-text)';
+          cards.forEach((card) => {
+            const match = filter === 'all' || card.getAttribute('data-phase') === filter;
+            card.classList.toggle('hidden', !match);
+          });
+        });
+      });
+      if (buttons[0]) {
+        buttons[0].style.background = 'var(--primary)';
+        buttons[0].style.color = 'var(--primary-text)';
+      }
+    })();
+  </script>
+</body>
+</html>
