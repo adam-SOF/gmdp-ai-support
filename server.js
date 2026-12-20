@@ -9,10 +9,10 @@ const PORT = Number(process.env.PORT) || 3000;
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const OPENROUTER_AUTH_URL = 'https://openrouter.ai/api/v1/auth/key';
 
-const DEFAULT_PRIMARY_MODEL = 'deepseek/deepseek-v4.1-flash-1214:free';
+const DEFAULT_PRIMARY_MODEL = 'openrouter/free';
 const FALLBACK_MODELS = [
   'deepseek/deepseek-v4-flash:free',
-  'openrouter/free',
+  'deepseek/deepseek-chat:free',
 ];
 
 // Akun demo stateless (tanpa database) untuk keperluan presentasi / evaluasi dosen
@@ -329,16 +329,17 @@ app.post('/api/chat', async (req, res) => {
   let lastError =
     'Layanan AI tidak mengembalikan teks balasan yang valid. Silakan coba kirim ulang pesan Anda.';
 
-  // Coba dengan fallback models array, lalu ulangi model fallback unik dengan timeout aman
+  // Coba dengan fallback models array, lalu ulangi ke openrouter/free (maks 2x retry jika provider acak kosong/429)
   const attempts = [];
-  const seenKeys = new Set();
-  for (const candidate of [models, ['deepseek/deepseek-v4-flash:free'], ['openrouter/free']]) {
+  const seenFirst = new Set();
+  for (const candidate of [models, ['openrouter/free']]) {
     const key = candidate.join('|');
-    if (!seenKeys.has(key)) {
-      seenKeys.add(key);
+    if (!seenFirst.has(key)) {
+      seenFirst.add(key);
       attempts.push(candidate);
     }
   }
+  attempts.push(['openrouter/free']);
 
   for (let i = 0; i < attempts.length; i++) {
     const attemptModels = attempts[i];
@@ -346,7 +347,7 @@ app.post('/api/chat', async (req, res) => {
       models: attemptModels,
       messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...cleanMessages],
       temperature: 0.4,
-      max_tokens: 900,
+      max_tokens: 1800,
     };
 
     try {

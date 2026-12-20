@@ -3,12 +3,12 @@
 
   const MAX_SESSION_MESSAGES = 20;
   const SESSION_IDLE_TIMEOUT_MS = 10 * 60 * 1000; // 10 menit tidak ada aktivitas
-  const DEFAULT_MODEL = 'deepseek/deepseek-v4.1-flash-1214:free';
+  const DEFAULT_MODEL = 'openrouter/free';
   const PRESET_MODELS = [
+    'openrouter/free',
     'deepseek/deepseek-v4.1-flash-1214:free',
     'deepseek/deepseek-chat:free',
     'deepseek/deepseek-v4-flash:free',
-    'openrouter/free',
   ];
 
   // Storage keys:
