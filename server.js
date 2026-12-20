@@ -329,8 +329,12 @@ app.post('/api/chat', async (req, res) => {
   let lastError =
     'Layanan AI tidak mengembalikan teks balasan yang valid. Silakan coba kirim ulang pesan Anda.';
 
-  // Coba dengan fallback models array, lalu ulangi dengan model fallback jika respons kosong
-  const attempts = [models, ...FALLBACK_MODELS.filter((m) => m).map((m) => [m])];
+  // Coba dengan fallback models array, lalu ulangi dengan model fallback + openrouter/free ekstra jika respons kosong
+  const attempts = [
+    models,
+    ...FALLBACK_MODELS.filter((m) => m).map((m) => [m]),
+    ['openrouter/free'],
+  ];
 
   for (let i = 0; i < attempts.length; i++) {
     const attemptModels = attempts[i];
@@ -395,6 +399,8 @@ app.post('/api/chat', async (req, res) => {
         return res.json({
           reply: replyContent,
           model: usedModel,
+          requestedModel: models[0],
+          fallbackUsed: usedModel !== models[0],
           keySource: customApiKey ? 'custom' : 'env',
         });
       }

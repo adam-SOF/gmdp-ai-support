@@ -530,7 +530,12 @@
 
     if (msg.role === 'assistant' && !isError && msg.model) {
       const modelSpan = document.createElement('span');
-      modelSpan.textContent = `· ${msg.model}`;
+      modelSpan.textContent = msg.fallbackUsed
+        ? `· fallback: ${msg.model}`
+        : `· ${msg.model}`;
+      if (msg.fallbackUsed && msg.requestedModel) {
+        modelSpan.title = `Model utama "${msg.requestedModel}" tidak tersedia / kosong, otomatis dialihkan ke "${msg.model}".`;
+      }
       meta.appendChild(modelSpan);
     }
 
@@ -658,6 +663,8 @@
         role: 'assistant',
         content: data.reply,
         model: data.model || selectedModel,
+        requestedModel: data.requestedModel || selectedModel,
+        fallbackUsed: Boolean(data.fallbackUsed),
         timestamp: new Date().toISOString(),
       };
 
