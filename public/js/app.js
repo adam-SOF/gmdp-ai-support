@@ -121,7 +121,9 @@
   }
 
   function scrollToBottom() {
-    chatMain.scrollTop = chatMain.scrollHeight;
+    requestAnimationFrame(() => {
+      chatMain.scrollTop = chatMain.scrollHeight;
+    });
   }
 
   function autoResizeInput() {

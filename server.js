@@ -306,81 +306,114 @@ app.post('/api/chat', async (req, res) => {
   }
 
   const models = buildModelsList(model);
-  const payload = {
-    models,
-    messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...cleanMessages],
-    temperature: 0.4,
-    max_tokens: 700,
-  };
 
-  try {
-    const response = await fetch(OPENROUTER_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': `http://localhost:${PORT}`,
-        'X-Title': 'GMDP AI Support',
-      },
-      body: JSON.stringify(payload),
-    });
-
-    const rawText = await response.text();
-    let data = null;
-    try {
-      data = rawText ? JSON.parse(rawText) : null;
-    } catch {
-      data = null;
+  function extractReplyText(choice) {
+    const content = choice?.message?.content;
+    if (typeof content === 'string') {
+      return content.trim();
     }
-
-    if (!response.ok) {
-      if (response.status === 401) {
-        return res.status(401).json({
-          error:
-            'API key OpenRouter tidak valid atau sudah kedaluwarsa (401). Periksa kembali key di Pengaturan atau file .env.',
-        });
-      }
-      if (response.status === 429) {
-        return res.status(429).json({
-          error:
-            'Batas permintaan (rate limit) tercapai (429). Tunggu beberapa saat sebelum mengirim pesan berikutnya.',
-        });
-      }
-      if (response.status === 402) {
-        return res.status(402).json({
-          error:
-            'Saldo/kredit akun OpenRouter tidak mencukupi untuk model ini. Coba pilih model gratis di menu Pengaturan.',
-        });
-      }
-
-      const upstreamMessage =
-        data?.error?.message || `Gagal menghubungi layanan AI (HTTP ${response.status}).`;
-      return res.status(response.status).json({ error: upstreamMessage });
+    if (Array.isArray(content)) {
+      return content
+        .map((part) => {
+          if (typeof part === 'string') return part;
+          if (part && typeof part.text === 'string') return part.text;
+          return '';
+        })
+        .join('\n')
+        .trim();
     }
-
-    const choice = data?.choices?.[0];
-    const replyContent = choice?.message?.content;
-
-    if (typeof replyContent !== 'string' || !replyContent.trim()) {
-      return res.status(502).json({
-        error:
-          'Layanan AI tidak mengembalikan teks balasan yang valid. Silakan coba kirim ulang pesan Anda.',
-      });
-    }
-
-    const usedModel = data?.model || models[0];
-    return res.json({
-      reply: replyContent.trim(),
-      model: usedModel,
-      keySource: customApiKey ? 'custom' : 'env',
-    });
-  } catch (err) {
-    console.error('[GMDP Proxy Error]', err?.message || err);
-    return res.status(502).json({
-      error:
-        'Tidak dapat terhubung ke OpenRouter. Pastikan server lokal memiliki koneksi internet yang stabil.',
-    });
+    return '';
   }
+
+  let lastStatus = 502;
+  let lastError =
+    'Layanan AI tidak mengembalikan teks balasan yang valid. Silakan coba kirim ulang pesan Anda.';
+
+  // Coba dengan fallback models array, lalu ulangi dengan model fallback jika respons kosong
+  const attempts = [models, ...FALLBACK_MODELS.filter((m) => m).map((m) => [m])];
+
+  for (let i = 0; i < attempts.length; i++) {
+    const attemptModels = attempts[i];
+    const payload = {
+      models: attemptModels,
+      messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...cleanMessages],
+      temperature: 0.4,
+      max_tokens: 900,
+    };
+
+    try {
+      const response = await fetch(OPENROUTER_URL, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': `http://localhost:${PORT}`,
+          'X-Title': 'GMDP AI Support',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const rawText = await response.text();
+      let data = null;
+      try {
+        data = rawText ? JSON.parse(rawText) : null;
+      } catch {
+        data = null;
+      }
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          return res.status(401).json({
+            error:
+              'API key OpenRouter tidak valid atau sudah kedaluwarsa (401). Periksa kembali key di Pengaturan atau file .env.',
+          });
+        }
+        if (response.status === 402) {
+          return res.status(402).json({
+            error:
+              'Saldo/kredit akun OpenRouter tidak mencukupi untuk model ini. Coba pilih model gratis di menu Pengaturan.',
+          });
+        }
+
+        lastStatus = response.status;
+        lastError =
+          response.status === 429
+            ? 'Batas permintaan (rate limit) tercapai (429). Tunggu beberapa saat sebelum mengirim pesan berikutnya.'
+            : data?.error?.message || `Gagal menghubungi layanan AI (HTTP ${response.status}).`;
+
+        console.warn(
+          `[GMDP Proxy Retry ${i + 1}/${attempts.length}] HTTP ${response.status} pada ${attemptModels.join(', ')}`
+        );
+        continue;
+      }
+
+      const choice = data?.choices?.[0];
+      const replyContent = extractReplyText(choice);
+
+      if (replyContent) {
+        const usedModel = data?.model || attemptModels[0];
+        return res.json({
+          reply: replyContent,
+          model: usedModel,
+          keySource: customApiKey ? 'custom' : 'env',
+        });
+      }
+
+      lastStatus = 502;
+      lastError =
+        'Layanan AI tidak mengembalikan teks balasan yang valid. Silakan coba kirim ulang pesan Anda.';
+      console.warn(
+        `[GMDP Proxy Retry ${i + 1}/${attempts.length}] Respons kosong dari ${data?.model || attemptModels.join(', ')} (finish_reason: ${choice?.finish_reason || 'unknown'})`
+      );
+    } catch (err) {
+      console.error('[GMDP Proxy Error]', err?.message || err);
+      lastStatus = 502;
+      lastError =
+        'Tidak dapat terhubung ke OpenRouter. Pastikan server lokal memiliki koneksi internet yang stabil.';
+    }
+  }
+
+  return res.status(lastStatus).json({ error: lastError });
 });
 
 app.use((req, res) => {
