@@ -2,6 +2,7 @@
   'use strict';
 
   const MAX_SESSION_MESSAGES = 20;
+  const SESSION_IDLE_TIMEOUT_MS = 10 * 60 * 1000; // 10 menit tidak ada aktivitas
   const DEFAULT_MODEL = 'deepseek/deepseek-v4.1-flash-1214:free';
   const PRESET_MODELS = [
     'deepseek/deepseek-v4.1-flash-1214:free',
@@ -12,9 +13,10 @@
 
   // Storage keys:
   // - localStorage: HANYA preferensi light/dark
-  // - sessionStorage: login sesi, riwayat chat, model aktif, dan API key opsional sementara
+  // - sessionStorage: login sesi, aktivitas terakhir, riwayat chat, model aktif, dan API key opsional sementara
   const THEME_STORAGE_KEY = 'gmdp_theme_mode';
   const USER_SESSION_KEY = 'gmdp_user_session';
+  const LAST_ACTIVITY_KEY = 'gmdp_last_activity';
   const CHAT_SESSION_KEY = 'gmdp_chat_history';
   const MODEL_SESSION_KEY = 'gmdp_selected_model';
   const CUSTOM_API_KEY_SESSION = 'gmdp_custom_api_key';
@@ -86,6 +88,8 @@
     fallbackActive: true,
   };
   let toastTimer = null;
+  let lastActivityWriteAt = 0;
+  let idleCheckTimer = null;
 
   /* ---------------- Utilities ---------------- */
 
@@ -181,9 +185,65 @@
         sessionStorage.setItem(USER_SESSION_KEY, JSON.stringify(currentUser));
       } else {
         sessionStorage.removeItem(USER_SESSION_KEY);
+        sessionStorage.removeItem(LAST_ACTIVITY_KEY);
       }
     } catch {
       // Abaikan
+    }
+  }
+
+  function recordUserActivity({ force = false } = {}) {
+    if (!currentUser) return;
+    const now = Date.now();
+    if (!force && now - lastActivityWriteAt < 5000) return;
+    lastActivityWriteAt = now;
+    try {
+      sessionStorage.setItem(LAST_ACTIVITY_KEY, String(now));
+    } catch {
+      // Abaikan
+    }
+  }
+
+  function isSessionExpired() {
+    try {
+      const raw = sessionStorage.getItem(LAST_ACTIVITY_KEY);
+      if (!raw) return false;
+      const last = Number(raw);
+      if (!Number.isFinite(last) || last <= 0) return false;
+      return Date.now() - last >= SESSION_IDLE_TIMEOUT_MS;
+    } catch {
+      return false;
+    }
+  }
+
+  function forceAutoLogout(reasonMessage) {
+    if (!currentUser) return;
+    currentUser = null;
+    saveUserSession();
+    stopIdleWatcher();
+    closeSettingsModal();
+    closeValidationModal();
+    syncAuthUI();
+    loginErrorMsg.textContent =
+      reasonMessage || 'Sesi Anda telah berakhir karena tidak ada aktivitas selama 10 menit.';
+    loginErrorMsg.classList.remove('hidden');
+    showToast('Sesi otomatis berakhir (10 menit tidak aktif).');
+  }
+
+  function startIdleWatcher() {
+    stopIdleWatcher();
+    recordUserActivity({ force: true });
+    idleCheckTimer = setInterval(() => {
+      if (currentUser && isSessionExpired()) {
+        forceAutoLogout();
+      }
+    }, 15000);
+  }
+
+  function stopIdleWatcher() {
+    if (idleCheckTimer) {
+      clearInterval(idleCheckTimer);
+      idleCheckTimer = null;
     }
   }
 
@@ -191,6 +251,11 @@
     try {
       const raw = sessionStorage.getItem(USER_SESSION_KEY);
       if (!raw) return null;
+      if (isSessionExpired()) {
+        sessionStorage.removeItem(USER_SESSION_KEY);
+        sessionStorage.removeItem(LAST_ACTIVITY_KEY);
+        return null;
+      }
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed.name === 'string' && parsed.name.trim()) {
         return {
@@ -775,6 +840,7 @@
 
       currentUser = data.user;
       saveUserSession();
+      startIdleWatcher();
       loginPasswordInput.value = '';
       syncAuthUI();
       showToast(`Selamat datang, ${currentUser.name}!`);
@@ -798,8 +864,19 @@
   logoutBtn.addEventListener('click', () => {
     currentUser = null;
     saveUserSession();
+    stopIdleWatcher();
     syncAuthUI();
     showToast('Anda telah keluar dari sesi.');
+  });
+
+  ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'].forEach((evtName) => {
+    document.addEventListener(evtName, () => recordUserActivity(), { passive: true });
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && currentUser && isSessionExpired()) {
+      forceAutoLogout();
+    }
   });
 
   openrouterValidateBtn.addEventListener('click', runOpenRouterValidation);
@@ -885,6 +962,9 @@
   currentUser = loadUserSession();
   loadSessionState();
   syncAuthUI();
+  if (currentUser) {
+    startIdleWatcher();
+  }
   renderAllMessages();
   checkServerHealth();
 })();
